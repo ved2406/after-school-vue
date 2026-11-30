@@ -1,0 +1,184 @@
+:root {
+  /* These colours are reused to keep the page looking consistent. */
+  --accent: #1d4ed8;
+  --border: #cccccc;
+  --text: #222222;
+  --muted: #666666;
+  --red: #b91c1c;
+}
+
+/* Include padding and borders in an element's total size. */
+* { box-sizing: border-box; }
+
+/* Set the basic font, text colour, and spacing for the page. */
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+/* Keep the title and cart button together at the top of the page. */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 2px solid var(--accent);
+}
+
+.header h1 { margin: 0; font-size: 1.5rem; }
+
+/* Center the main content and limit its width on large screens. */
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Give buttons a shared appearance across the page. */
+button {
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 7px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  background: var(--accent);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+/* Disabled buttons look inactive and cannot be clicked. */
+button:disabled {
+  background: #eeeeee;
+  border-color: var(--border);
+  color: #999999;
+  cursor: not-allowed;
+}
+
+.cart-btn {
+  background: #ffffff;
+  color: var(--accent);
+}
+
+/* Red text and border help the remove button stand out. */
+.remove-btn {
+  background: #ffffff;
+  color: var(--red);
+  border-color: var(--red);
+}
+
+/* Keep the search and filter controls together in one row when possible. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Place each filter label above its control. */
+.toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.9rem;
+}
+
+/* Give text fields and dropdowns the same basic style. */
+input, select {
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: #ffffff;
+  min-width: 160px;
+}
+
+/* Arrange lesson cards in as many columns as the available space allows. */
+.lessons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* Place the lesson details in a neat vertical card. */
+.lesson {
+  border: 1px solid var(--border);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Use the accent colour for lesson icons and make prices easy to spot. */
+.lesson .icon { font-size: 1.6rem; color: var(--accent); }
+.lesson h3 { margin: 4px 0 0; font-size: 1.1rem; }
+.lesson p { margin: 0; color: var(--muted); }
+.lesson .price { color: var(--text); font-weight: bold; }
+.lesson button { margin-top: 10px; }
+
+/* Change the space count colour when places are low or none remain. */
+.spaces { font-size: 0.9rem; }
+.spaces.low { color: #b45309; }
+.spaces.none { color: var(--red); font-weight: bold; }
+
+/* Give messages a border and spacing so they are easy to notice. */
+.message {
+  border: 1px solid var(--accent);
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+
+.status { color: var(--muted); }
+
+/* Use red to make form warnings stand out. */
+.warning { color: var(--red); font-size: 0.85rem; }
+
+/* Separate the cart and checkout content from the rest of the page. */
+.panel {
+  border: 1px solid var(--border);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.panel h2 { margin-top: 0; font-size: 1.2rem; }
+
+/* Line up cart details and allow them to wrap if there is not enough room. */
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.cart-item .icon { color: var(--accent); width: 24px; text-align: center; }
+.cart-item .info { flex: 1; min-width: 200px; }
+.cart-item .info span { color: var(--muted); font-size: 0.9rem; }
+
+/* Align the total to the right so it is easy to find. */
+.total {
+  text-align: right;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+/* Stack each form label and input, with space between form fields. */
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 12px;
+  max-width: 320px;
+  font-size: 0.9rem;
+}
+
+/* Let each input fill the width of its form row. */
+.form-row input { width: 100%; }
