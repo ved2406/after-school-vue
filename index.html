@@ -6,10 +6,12 @@
   <title>After School Lessons</title>
   <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- This file contains the styles used to set the page's appearance -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app">
+    <!-- The top bar shows the app title and the cart button -->
     <div class="header">
       <h1><i class="fa-solid fa-graduation-cap"></i> {{ title }}</h1>
 
@@ -20,10 +22,12 @@
     </div>
 
     <div class="container">
+      <!-- Show a message here after an order is sent -->
       <p v-if="orderMessage" class="message"><strong>{{ orderMessage }}</strong></p>
 
       <!-- LESSONS PAGE -->
       <div v-if="!showCart">
+        <!-- Use these controls to find lessons and choose how they are shown -->
         <div class="toolbar">
           <label>Search
             <input type="text" v-model="searchText" v-on:input="search"
@@ -31,6 +35,7 @@
           </label>
 
           <label>Teacher
+            <!-- Choose a teacher to show only the lessons they teach -->
             <select v-model="selectedTeacher" v-on:change="chooseTeacher">
               <option value="">All teachers</option>
               <option v-for="teacher in teachers" :key="teacher._id" :value="teacher._id">
@@ -56,9 +61,11 @@
           </label>
         </div>
 
+        <!-- These messages tell the user when lessons are loading or none match -->
         <p v-if="loading" class="status">Loading lessons... (the first load can take up to a minute)</p>
         <p v-if="!loading && sortedLessons.length === 0" class="status">No lessons match your search.</p>
 
+        <!-- Show one card for each lesson that matches the filters and sort order -->
         <div class="lessons-grid">
           <div v-for="lesson in sortedLessons" :key="lesson._id" class="lesson">
             <div class="icon"><i class="fa-solid" :class="lesson.icon"></i></div>
@@ -80,6 +87,7 @@
         <div class="panel">
           <h2>Your Cart</h2>
 
+          <!-- List the selected lessons and the number of spaces booked for each one -->
           <div v-for="item in cartItems" :key="item.lesson._id" class="cart-item">
             <i class="fa-solid icon" :class="item.lesson.icon"></i>
             <div class="info">
@@ -95,6 +103,7 @@
         <div class="panel">
           <h2>Checkout</h2>
 
+          <!-- Enter the contact details needed to place the order -->
           <div class="form-row">
             <label>Name</label>
             <input type="text" v-model="name" placeholder="Letters only">
@@ -107,6 +116,7 @@
             <span class="warning" v-if="phone && !validPhone">Phone must be numbers only</span>
           </div>
 
+          <!-- The button is available once both details pass validation -->
           <button v-on:click="checkout" :disabled="!validName || !validPhone">
             Checkout
           </button>
@@ -138,27 +148,31 @@
       },
       computed: {
         visibleLessons() {
-          // null means that filter is not in use, so it keeps every lesson
+          // This section applies both the search and teacher filters to the lesson list
           return this.lessons.filter(l => {
             const matchesSearch =
-              this.matchedIds === null || this.matchedIds.includes(l._id);
+              this.matchedIds === null || this.matchedIds.includes(l._id);  // null means that filter is not in use, so it keeps every lesson
             const matchesTeacher =
               this.teacherLessonIds === null || this.teacherLessonIds.includes(l._id);
             return matchesSearch && matchesTeacher;
           });
         },
         sortedLessons() {
+          // Sort the visible lessons by the selected field and direction
           const key = this.sortBy;
           const direction = this.sortOrder === "asc" ? 1 : -1;
 
           return this.visibleLessons.slice().sort((a, b) => {
+            // If the selected value is text, compare it alphabetically
             if (typeof a[key] === "string") {
               return a[key].localeCompare(b[key]) * direction;
             }
+            // Otherwise, the selected value is a number, so compare their sizes
             return (a[key] - b[key]) * direction;
           });
         },
         cartItems() {
+          // Group repeated lesson IDs so the cart shows quantities and each lesson once
           const items = [];
           this.cart.forEach(id => {
             const existing = items.find(item => item.lesson._id === id);
@@ -172,38 +186,43 @@
           return items;
         },
         cartTotal() {
+          // Calculate the full cart price by adding each lesson and quantity together
           return this.cartItems.reduce(
             (sum, item) => sum + item.lesson.price * item.quantity, 0
           );
         },
         validName() {
+          // The name must contain letters and spaces only
           return /^[A-Za-z\s]+$/.test(this.name.trim());
         },
         validPhone() {
+          // The phone number must contain numbers only
           return /^[0-9]+$/.test(this.phone);
         }
       },
       methods: {
         search() {
+          // Search for lessons whenever the text in the search box changes
           const text = this.searchText;
 
           // GET fetch to the back-end search route
           fetch(this.baseUrl + "/search?q=" + encodeURIComponent(text))
             .then(response => response.json())
             .then(results => {
-              // ignore the answer if the box has changed since this request
+              // Only use the answer if the search box has not changed
               if (text === this.searchText) {
-                this.matchedIds = results.map(lesson => lesson._id);
+                this.matchedIds = results.map(lesson => lesson._id);   //This takes all the matching lessons and collects thier IDs only
               }
             })
             .catch(error => {
-              console.log("Search failed:", error);
+              console.log("Search failed:", error);     //This handles the error when search request is failed
             });
         },
         chooseTeacher() {
+          // Load only the lessons that belong to the selected teacher
           const teacherId = this.selectedTeacher;
 
-          // "All teachers" turns the teacher filter off
+          // If "All teachers" is selected, we remove the teacher filter
           if (teacherId === "") {
             this.teacherLessonIds = null;
             return;
@@ -213,41 +232,47 @@
           fetch(this.baseUrl + "/teachers/" + teacherId + "/lessons")
             .then(response => response.json())
             .then(results => {
-              // ignore the answer if a different teacher was picked meanwhile
+              // Only use the answer if the teacher has not been changed meanwhile
               if (teacherId === this.selectedTeacher) {
-                this.teacherLessonIds = results.map(lesson => lesson._id);
+                this.teacherLessonIds = results.map(lesson => lesson._id);    //This collects all the IDs of the lesson belonging to selected teacher
               }
             })
+            //Handles the error when the request to fetch lessons fails for the selected teacher
             .catch(error => {
               console.log("Teacher fetch failed:", error);
             });
         },
         addToCart(lesson) {
-          if (lesson.space > 0) {
+          // Add one lesson to the cart if a space is still available
+          if (lesson.space > 0) {      //Checks whether the spaces are available or not
             lesson.space--;
             this.cart.push(lesson._id);
             this.orderMessage = "";
           }
         },
         removeFromCart(lesson) {
-          const index = this.cart.indexOf(lesson._id);
+          // Remove one booking and return one space to the lesson
+          const index = this.cart.indexOf(lesson._id);     //It returns the position where the ID is found
           if (index !== -1) {
             this.cart.splice(index, 1);
             lesson.space++;
           }
-          if (this.cart.length === 0) {
+          if (this.cart.length === 0) {    //Checks whether the cart is empty
             this.showCart = false;
           }
         },
         toggleCart() {
+          // Switch between the lesson page and the shopping cart page
           this.showCart = !this.showCart;
         },
         checkout() {
+          // Prepare the lesson information needed to update the database and also creates a new array
           const items = this.cartItems.map(item => ({
             id: item.lesson._id,
             space: item.lesson.space
           }));
 
+          // Put the customer's details and booked lesson IDs into the order
           const order = {
             name: this.name.trim(),
             phone: this.phone,
@@ -256,24 +281,26 @@
           };
 
           // POST: save the order
-          fetch(this.baseUrl + "/orders", {
+          fetch(this.baseUrl + "/orders", {          // Send the order to the server and save it in the database
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json" },   //This provides the information about the request
             body: JSON.stringify(order)
           })
             .then(response => response.json())
             .then(() => {
               // PUT: update the remaining spaces of each lesson
-              const updates = items.map(item =>
+              const updates = items.map(item =>                // Once the order is saved, update the remaining spaces for each lesson
                 fetch(this.baseUrl + "/lessons/" + item.id, {
                   method: "PUT",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ space: item.space })
                 })
               );
+              // Wait until all lesson updates have finished
               return Promise.all(updates);
             })
             .then(() => {
+              // The checkout is complete, so show a thank-you message and clear the form
               this.orderMessage = "Order submitted successfully! Thank you, " + order.name + ".";
               this.cart = [];
               this.name = "";
@@ -281,16 +308,18 @@
               this.showCart = false;
             })
             .catch(error => {
+              // If anything goes wrong, explain it in the console and show a simple message
               console.log("Checkout failed:", error);
               this.orderMessage = "Something went wrong. Please try again.";
             });
         }
       },
-      created() {
+      created() {     //So this runs automatically when vue application starts
         // GET all lessons
+        // When the page opens, get the lessons from the server
         fetch(this.baseUrl + "/lessons")
           .then(response => response.json())
-          .then(data => {
+          .then(data => {             //This stores the lessons data
             this.lessons = data;
             this.loading = false;
           })
@@ -306,6 +335,7 @@
             this.teachers = data;
           })
           .catch(error => {
+            // If the teacher data cannot be loaded, the lessons are still shown but the dropdown would be empty
             console.log("Teachers fetch failed:", error);
           });
       }
