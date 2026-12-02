@@ -10,100 +10,108 @@
 </head>
 <body>
   <div id="app">
-    <h1>{{ title }}</h1>
+    <div class="header">
+      <h1><i class="fa-solid fa-graduation-cap"></i> {{ title }}</h1>
 
-    <button v-on:click="toggleCart" :disabled="cart.length === 0">
-      <i class="fa-solid fa-cart-shopping"></i>
-      {{ showCart ? "Back to Lessons" : "Cart (" + cart.length + ")" }}
-    </button>
-
-    <p v-if="orderMessage" class="message"><strong>{{ orderMessage }}</strong></p>
-
-    <!-- LESSONS PAGE -->
-    <div v-if="!showCart">
-      <p v-if="loading">Loading lessons... (the first load can take up to a minute)</p>
-
-      <p>
-        <label>Search:
-          <input type="text" v-model="searchText" v-on:input="search"
-                 placeholder="Subject, location, price or spaces">
-        </label>
-      </p>
-
-      <p>
-        <label>Teacher:
-          <select v-model="selectedTeacher" v-on:change="chooseTeacher">
-            <option value="">All teachers</option>
-            <option v-for="teacher in teachers" :key="teacher._id" :value="teacher._id">
-              {{ teacher.firstName }} {{ teacher.lastName }}
-            </option>
-          </select>
-        </label>
-      </p>
-
-      <div class="sort">
-        <label>Sort by:
-          <select v-model="sortBy">
-            <option value="subject">Subject</option>
-            <option value="location">Location</option>
-            <option value="price">Price</option>
-            <option value="space">Spaces</option>
-          </select>
-        </label>
-
-        <label>Order:
-          <select v-model="sortOrder">
-            <option value="asc">Ascending</option>
-            <option value="desc">Descending</option>
-          </select>
-        </label>
-      </div>
-
-      <p v-if="!loading && sortedLessons.length === 0">No lessons match your search.</p>
-
-      <div v-for="lesson in sortedLessons" :key="lesson._id" class="lesson">
-        <i class="fa-solid" :class="lesson.icon"></i>
-        <h3>{{ lesson.subject }}</h3>
-        <p>Location: {{ lesson.location }}</p>
-        <p>Price: £{{ lesson.price }}</p>
-        <p>Spaces: {{ lesson.space }}</p>
-        <button v-on:click="addToCart(lesson)" :disabled="lesson.space <= 0">
-          Add to Cart
-        </button>
-      </div>
+      <button class="cart-btn" v-on:click="toggleCart" :disabled="cart.length === 0">
+        <i class="fa-solid fa-cart-shopping"></i>
+        {{ showCart ? "Back to Lessons" : "Cart (" + cart.length + ")" }}
+      </button>
     </div>
 
-    <!-- CART PAGE -->
-    <div v-else>
-      <h2>Your Cart</h2>
+    <div class="container">
+      <p v-if="orderMessage" class="message"><strong>{{ orderMessage }}</strong></p>
 
-      <div v-for="item in cartItems" :key="item.lesson._id" class="cart-item">
-        <i class="fa-solid" :class="item.lesson.icon"></i>
-        <strong>{{ item.lesson.subject }}</strong>
-        - {{ item.lesson.location }}
-        - £{{ item.lesson.price }} each
-        - Spaces booked: {{ item.quantity }}
-        <button v-on:click="removeFromCart(item.lesson)">Remove one</button>
+      <!-- LESSONS PAGE -->
+      <div v-if="!showCart">
+        <div class="toolbar">
+          <label>Search
+            <input type="text" v-model="searchText" v-on:input="search"
+                   placeholder="Subject, location, price or spaces">
+          </label>
+
+          <label>Teacher
+            <select v-model="selectedTeacher" v-on:change="chooseTeacher">
+              <option value="">All teachers</option>
+              <option v-for="teacher in teachers" :key="teacher._id" :value="teacher._id">
+                {{ teacher.firstName }} {{ teacher.lastName }}
+              </option>
+            </select>
+          </label>
+
+          <label>Sort by
+            <select v-model="sortBy">
+              <option value="subject">Subject</option>
+              <option value="location">Location</option>
+              <option value="price">Price</option>
+              <option value="space">Spaces</option>
+            </select>
+          </label>
+
+          <label>Order
+            <select v-model="sortOrder">
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </label>
+        </div>
+
+        <p v-if="loading" class="status">Loading lessons... (the first load can take up to a minute)</p>
+        <p v-if="!loading && sortedLessons.length === 0" class="status">No lessons match your search.</p>
+
+        <div class="lessons-grid">
+          <div v-for="lesson in sortedLessons" :key="lesson._id" class="lesson">
+            <div class="icon"><i class="fa-solid" :class="lesson.icon"></i></div>
+            <h3>{{ lesson.subject }}</h3>
+            <p><i class="fa-solid fa-location-dot"></i> {{ lesson.location }}</p>
+            <p class="price">£{{ lesson.price }}</p>
+            <span class="spaces" :class="{ low: lesson.space > 0 && lesson.space <= 2, none: lesson.space <= 0 }">
+              Spaces: {{ lesson.space }}
+            </span>
+            <button v-on:click="addToCart(lesson)" :disabled="lesson.space <= 0">
+              Add to Cart
+            </button>
+          </div>
+        </div>
       </div>
 
-      <p><strong>Total: £{{ cartTotal }}</strong></p>
+      <!-- CART PAGE -->
+      <div v-else>
+        <div class="panel">
+          <h2>Your Cart</h2>
 
-      <h2>Checkout</h2>
-      <p>
-        <label>Name:
-          <input type="text" v-model="name" placeholder="Letters only">
-        </label>
-        <span v-if="name && !validName"> Name must be letters only</span>
-      </p>
-      <p>
-        <label>Phone:
-          <input type="text" v-model="phone" placeholder="Numbers only">
-        </label>
-        <span v-if="phone && !validPhone"> Phone must be numbers only</span>
-      </p>
-      <button v-on:click="checkout" :disabled="!validName || !validPhone">
-        Checkout
-      </button>
+          <div v-for="item in cartItems" :key="item.lesson._id" class="cart-item">
+            <i class="fa-solid icon" :class="item.lesson.icon"></i>
+            <div class="info">
+              <strong>{{ item.lesson.subject }}</strong><br>
+              <span>{{ item.lesson.location }} - £{{ item.lesson.price }} each - Spaces booked: {{ item.quantity }}</span>
+            </div>
+            <button class="remove-btn" v-on:click="removeFromCart(item.lesson)">Remove one</button>
+          </div>
+
+          <p class="total">Total: £{{ cartTotal }}</p>
+        </div>
+
+        <div class="panel">
+          <h2>Checkout</h2>
+
+          <div class="form-row">
+            <label>Name</label>
+            <input type="text" v-model="name" placeholder="Letters only">
+            <span class="warning" v-if="name && !validName">Name must be letters only</span>
+          </div>
+
+          <div class="form-row">
+            <label>Phone</label>
+            <input type="text" v-model="phone" placeholder="Numbers only">
+            <span class="warning" v-if="phone && !validPhone">Phone must be numbers only</span>
+          </div>
+
+          <button v-on:click="checkout" :disabled="!validName || !validPhone">
+            Checkout
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
